@@ -70,7 +70,7 @@ export default function PhoneLogin() {
     try {
       const result  = await confirmRef.current.confirm(code);
       const idToken = await result.user.getIdToken();
-      const { data } = await api.post('/auth/firebase', { idToken });
+      const { data } = await api.post('/auth/firebase', { idToken, phone: `+91${phone}` });
       login(data.token, data.user);
       toast.success('Logged in successfully!');
       if (data.user.role === 'provider') navigate('/provider/dashboard');

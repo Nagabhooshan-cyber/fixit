@@ -191,7 +191,7 @@ export default function ProviderDashboard() {
         </div>
 
         <button onClick={downloadStatement} style={{ padding:'12px 16px', borderRadius:14, border:'none', background:'#0D0D0D', color:'#fff', fontWeight:800, cursor:'pointer' }}>
-          Download Statement
+          Download Payment Flow PDF
         </button>
 
         {/* Upload ID reminder */}

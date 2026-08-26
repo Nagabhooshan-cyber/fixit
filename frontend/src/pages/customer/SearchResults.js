@@ -43,7 +43,14 @@ export default function SearchResults() {
   const [service,   setService]   = useState(params.get('service') || '');
   const [sort,      setSort]      = useState('rating');
   const [minRating, setMinRating] = useState(0);
-  const [location,  setLocation]  = useState(null);
+  const [location,  setLocation]  = useState(() => {
+    const storedCoords = localStorage.getItem('fixit_user_coords');
+    const storedAddress = localStorage.getItem('fixit_user_address');
+    if (storedCoords && storedAddress) {
+      return { coords: JSON.parse(storedCoords), address: storedAddress };
+    }
+    return null;
+  });
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode]   = useState('list'); // 'list' | 'map'
 
@@ -81,7 +88,7 @@ export default function SearchResults() {
       </div>
 
       {/* Service filter scroll */}
-      <div style={s.serviceScroll}>
+      <div style={s.serviceScroll} className="hide-scrollbar">
         {SERVICES.map(sv => (
           <button key={sv.value} onClick={() => setService(sv.value)}
             style={{ ...s.serviceChip, ...(service === sv.value ? s.serviceChipActive : {}) }}>
@@ -199,7 +206,7 @@ export default function SearchResults() {
               const allPrices = p.services?.flatMap(s => s.subServices?.map(sub => sub.price) || []) || [];
               const price = allPrices.length > 0 ? Math.min(...allPrices) : 0;
               return (
-                <div key={p._id} className="card-hover slide-up"
+                <div key={p._id} className="card-hover slide-up search-result-card"
                   onClick={() => navigate(`/provider/${p._id}`)}
                   style={{ ...s.card, animationDelay:`${i*0.06}s` }}>
                   <div style={s.cardAvatar}>
@@ -210,7 +217,7 @@ export default function SearchResults() {
                       <div style={{ position:'absolute', bottom:2, right:2, width:12, height:12, borderRadius:'50%', background:'#00C853', border:'2px solid #fff' }} />
                     )}
                   </div>
-                  <div style={{ flex:1 }}>
+                  <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                       <div style={{ fontFamily:'Cabinet Grotesk', fontWeight:900, fontSize:16 }}>{p.user?.name}</div>
                       <span style={{ fontSize: 10, background: '#E8F5E9', color: '#2E7D32', padding: '1px 5px', borderRadius: 100, fontWeight: 700 }}>✓ Verified</span>
@@ -226,7 +233,7 @@ export default function SearchResults() {
                       {p.experience > 0 && <span style={{ fontSize:12, color:'#8A8A8A' }}>· {p.experience}y exp</span>}
                     </div>
                     {p.bio && (
-                      <div style={{ fontSize:12, color:'#aaa', marginTop:4, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:200 }}>{p.bio}</div>
+                      <div style={{ fontSize:12, color:'#aaa', marginTop:4, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.bio}</div>
                     )}
                   </div>
                   <div style={{ textAlign:'right', flexShrink:0 }}>
@@ -247,9 +254,9 @@ export default function SearchResults() {
 const s = {
   page:              { fontFamily:"'Satoshi',sans-serif", background:'#FAFAF8', minHeight:'100vh', paddingBottom:40 },
   header:            { display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', background:'#fff', borderBottom:'1px solid #EDEDED', position:'sticky', top:0, zIndex:20 },
-  back:              { width:36, height:36, borderRadius:'50%', border:'1.5px solid #EDEDED', background:'#fff', fontSize:16, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
+  back:              { width:36, height:36, borderRadius:'50%', border:'1.5px solid #EDEDED', background:'#fff', fontSize:16, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 },
   logo:              { fontFamily:'Cabinet Grotesk', fontSize:20, fontWeight:900 },
-  filterToggle:      { padding:'8px 14px', borderRadius:100, border:'1.5px solid #EDEDED', background:'#fff', fontSize:13, fontWeight:600, cursor:'pointer' },
+  filterToggle:      { padding:'8px 14px', borderRadius:100, border:'1.5px solid #EDEDED', background:'#fff', fontSize:13, fontWeight:600, cursor:'pointer', flexShrink:0 },
   serviceScroll:     { display:'flex', gap:8, overflowX:'auto', padding:'12px 16px', background:'#fff', borderBottom:'1px solid #EDEDED' },
   serviceChip:       { display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, border:'1.5px solid #EDEDED', background:'#fff', whiteSpace:'nowrap', fontSize:13, fontWeight:600, cursor:'pointer', transition:'all 0.2s', flexShrink:0 },
   serviceChipActive: { border:'1.5px solid #FF4500', background:'#FF4500', color:'#fff' },

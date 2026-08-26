@@ -67,7 +67,7 @@ export default function Providers() {
       
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {filteredProviders.map(p => (
-          <div key={p._id} style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #EDEDED', display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div key={p._id} className="admin-verif-row" style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #EDEDED', display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'linear-gradient(135deg,#FF4500,#CC3700)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 24, fontWeight: 900 }}>
               {p.user?.name?.[0]}
             </div>

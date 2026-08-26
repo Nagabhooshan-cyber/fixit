@@ -38,7 +38,7 @@ function MapClickHandler({ onSelect }) {
   return null;
 }
 
-export default function LocationPicker({ value, onChange, placeholder = 'Select your location' }) {
+export default function LocationPicker({ value, onChange, placeholder = 'Select your location', customTrigger }) {
   const [open,        setOpen]        = useState(false);
   const [coords,      setCoords]      = useState(value?.coords || null);
   const [address,     setAddress]     = useState(value?.address || '');
@@ -116,23 +116,29 @@ export default function LocationPicker({ value, onChange, placeholder = 'Select 
   return (
     <>
       {/* Trigger */}
-      <div
-        onClick={() => { setOpen(true); if (!coords) handleDetect(); }}
-        style={{
-          display:'flex', alignItems:'center', gap:10,
-          padding:'13px 16px', borderRadius:12, cursor:'pointer',
-          border:'1.5px solid', borderColor: coords ? '#FF4500' : '#EDEDED',
-          background: coords ? '#fff5f2' : '#FAFAF8', transition:'all 0.2s',
-        }}>
-        <span style={{ fontSize:18 }}>📍</span>
-        <div style={{ flex:1 }}>
-          <div style={{ fontSize:12, fontWeight:600, color:'#3A3A3A' }}>Location</div>
-          <div style={{ fontSize:13, color: coords ? '#FF4500' : '#8A8A8A', marginTop:1 }}>
-            {address || placeholder}
-          </div>
+      {customTrigger ? (
+        <div onClick={() => { setOpen(true); if (!coords) handleDetect(); }} style={{ display: 'inline-block' }}>
+          {customTrigger}
         </div>
-        <span style={{ fontSize:11, color:'#aaa' }}>Tap to change</span>
-      </div>
+      ) : (
+        <div
+          onClick={() => { setOpen(true); if (!coords) handleDetect(); }}
+          style={{
+            display:'flex', alignItems:'center', gap:10,
+            padding:'13px 16px', borderRadius:12, cursor:'pointer',
+            border:'1.5px solid', borderColor: coords ? '#FF4500' : '#EDEDED',
+            background: coords ? '#fff5f2' : '#FAFAF8', transition:'all 0.2s',
+          }}>
+          <span style={{ fontSize:18 }}>📍</span>
+          <div style={{ flex:1 }}>
+            <div style={{ fontSize:12, fontWeight:600, color:'#3A3A3A' }}>Location</div>
+            <div style={{ fontSize:13, color: coords ? '#FF4500' : '#8A8A8A', marginTop:1 }}>
+              {address || placeholder}
+            </div>
+          </div>
+          <span style={{ fontSize:11, color:'#aaa' }}>Tap to change</span>
+        </div>
+      )}
 
       {/* Modal */}
       {open && (

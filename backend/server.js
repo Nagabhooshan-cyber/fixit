@@ -1,19 +1,26 @@
+const path     = require('path');
 const express  = require('express');
 const mongoose = require('mongoose');
 const cors     = require('cors');
 const morgan   = require('morgan');
 const http     = require('http');
 const { Server } = require('socket.io');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app    = express();
 const server = http.createServer(app);
 
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+].filter(Boolean);
+
 const io = new Server(server, {
-  cors: { origin: process.env.CLIENT_URL, methods: ['GET','POST'] }
+  cors: { origin: allowedOrigins, methods: ['GET','POST'] }
 });
 
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '10mb' })); // allow base64 doc uploads
 app.use(morgan('dev'));
 
@@ -39,34 +46,43 @@ mongoose.connect(process.env.MONGO_URI, {
   .then(async () => {
     console.log('✅ MongoDB connected');
     
-    // Seed/Update Settings to default to admin@fixit.com
+    const adminEmail = process.env.ADMIN_EMAIL?.trim();
+    const adminPassword = process.env.ADMIN_PASSWORD?.trim();
+
+    // Seed/Update support settings from environment
     const Settings = require('./models/Settings.model');
     let settingsDoc = await Settings.findOne();
     if (!settingsDoc) {
       await Settings.create({
-        supportEmail: 'admin@fixit.com',
-        contactEmail: 'admin@fixit.com',
+        supportEmail: adminEmail || '',
+        contactEmail: adminEmail || '',
       });
-      console.log('⚙️ Default settings initialized with admin@fixit.com');
+      console.log('⚙️ Default settings initialized from environment');
     } else {
-      settingsDoc.supportEmail = 'admin@fixit.com';
-      settingsDoc.contactEmail = 'admin@fixit.com';
+      settingsDoc.supportEmail = adminEmail || settingsDoc.supportEmail || '';
+      settingsDoc.contactEmail = adminEmail || settingsDoc.contactEmail || '';
       await settingsDoc.save();
-      console.log('⚙️ Existing settings updated to admin@fixit.com');
+      console.log('⚙️ Existing settings updated from environment');
     }
 
     // Seed Admin User
     const User = require('./models/User.model');
-    const adminExists = await User.findOne({ email: 'admin@fixit.com' });
-    if (!adminExists) {
-      await User.create({
-        name: 'Admin',
-        email: 'admin@fixit.com',
-        password: 'Admin@123',
-        role: 'admin',
-        isEmailVerified: true,
-      });
-      console.log('🛡️ Admin user seeded: admin@fixit.com');
+    if (adminEmail && adminPassword) {
+      const adminExists = await User.findOne({ email: adminEmail });
+      if (!adminExists) {
+        await User.create({
+          name: 'Admin',
+          email: adminEmail,
+          password: adminPassword,
+          role: 'admin',
+          isEmailVerified: true,
+        });
+        console.log(`🛡️ Admin user seeded: ${adminEmail}`);
+      } else {
+        console.log(`🛡️ Admin user already exists: ${adminEmail}`);
+      }
+    } else {
+      console.warn('⚠️ ADMIN_EMAIL/ADMIN_PASSWORD are not set in the environment. Admin account not seeded.');
     }
 
     // Seed Default Service Categories

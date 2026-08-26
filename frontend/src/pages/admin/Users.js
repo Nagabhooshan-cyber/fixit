@@ -18,7 +18,7 @@ export default function Users() {
   );
 
   const deleteUser = async (id) => {
-    if (!confirm('Are you sure you want to delete this user?')) return;
+    if (!window.confirm('Are you sure you want to delete this user?')) return;
     try {
       await api.delete(`/admin/users/${id}`);
       setUsers(prev => prev.filter(u => u._id !== id));
@@ -41,7 +41,7 @@ export default function Users() {
       
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {filteredUsers.map(u => (
-          <div key={u._id} style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #EDEDED', display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div key={u._id} className="admin-verif-row" style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #EDEDED', display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'linear-gradient(135deg,#FF4500,#CC3700)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 20, fontWeight: 900 }}>
               {u.name?.[0]}
             </div>

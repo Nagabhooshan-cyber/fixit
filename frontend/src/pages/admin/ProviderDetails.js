@@ -90,6 +90,7 @@ export default function ProviderDetails() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [viewingDoc, setViewingDoc] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => { loadProvider(); }, [id]);
 
@@ -135,28 +136,38 @@ export default function ProviderDetails() {
   const completedServices = bookings.filter(b => b.status === 'completed').length;
 
   return (
-    <div style={{ display:'flex', minHeight:'100vh', fontFamily:"'Satoshi',sans-serif", background:'#FAFAF8' }}>
+    <div className="admin-container" style={{ display:'flex', minHeight:'100vh', fontFamily:"'Satoshi',sans-serif", background:'#FAFAF8' }}>
 
       {/* Document Viewer Overlay */}
       {viewingDoc && <DocViewer doc={viewingDoc} onClose={() => setViewingDoc(null)} />}
 
+      {/* Mobile Header */}
+      <div className="admin-mobile-header">
+        <div style={{ fontFamily:'Cabinet Grotesk', fontSize:20, fontWeight:900, color:'#fff' }}>
+          Fix<span style={{color:'#FF4500'}}>It</span> Admin
+        </div>
+        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="admin-menu-toggle">
+          {sidebarOpen ? '✕' : '☰'}
+        </button>
+      </div>
+
       {/* Sidebar */}
-      <div style={{ width:220, background:'#0D0D0D', padding:'28px 16px', display:'flex', flexDirection:'column', gap:4, position:'sticky', top:0, height:'100vh', overflowY:'auto' }}>
+      <div className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`} style={{ width:220, background:'#0D0D0D', padding:'28px 16px', display:'flex', flexDirection:'column', gap:4, position:'sticky', top:0, height:'100vh', overflowY:'auto' }}>
         <div style={{ fontFamily:'Cabinet Grotesk', fontSize:20, fontWeight:900, color:'#fff', marginBottom:8, padding:'0 8px' }}>
           Fix<span style={{color:'#FF4500'}}>It</span> Admin
         </div>
-        <div style={{ fontSize:11, color:'#555', padding:'0 8px', marginBottom:20 }}>admin@fixit.com</div>
+        <div style={{ fontSize:11, color:'#555', padding:'0 8px', marginBottom:20 }}>{process.env.REACT_APP_ADMIN_EMAIL || 'Administrator'}</div>
         <button onClick={() => navigate('/admin')} style={{ display:'flex', alignItems:'center', gap:10, padding:'12px 12px', borderRadius:12, border:'none', cursor:'pointer', fontFamily:'Satoshi', fontSize:14, fontWeight:600, textAlign:'left', background:'rgba(255,255,255,0.1)', color:'#fff' }}>
           ← Return to Dashboard
         </button>
       </div>
 
       {/* Main Content */}
-      <div style={{ flex:1, padding:'36px 32px', overflowY:'auto' }}>
+      <div className="admin-main" style={{ flex:1, padding:'36px 32px', overflowY:'auto' }}>
 
         {/* Header */}
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:32, flexWrap:'wrap', gap:20 }}>
-          <div style={{ display:'flex', gap:20, alignItems:'center' }}>
+        <div className="admin-details-header" style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:32, flexWrap:'wrap', gap:20 }}>
+          <div className="admin-details-profile" style={{ display:'flex', gap:20, alignItems:'center' }}>
             <div style={{ width:80, height:80, borderRadius:'50%', background:'linear-gradient(135deg,#FF4500,#CC3700)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:36, color:'#fff', fontWeight:700, overflow:'hidden', flexShrink:0 }}>
               {provider.user?.avatar
                 ? <img src={provider.user.avatar} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>
@@ -178,7 +189,7 @@ export default function ProviderDetails() {
               </div>
             </div>
           </div>
-          <div style={{ display:'flex', gap:12 }}>
+          <div className="admin-details-actions" style={{ display:'flex', gap:12 }}>
             {!provider.isVerified && provider.status !== 'rejected' && (
               <button onClick={verifyProvider} style={{ padding:'10px 20px', borderRadius:100, border:'none', background:'#FF4500', color:'#fff', fontSize:14, fontWeight:700, cursor:'pointer' }}>✅ Verify Provider</button>
             )}
@@ -195,7 +206,7 @@ export default function ProviderDetails() {
         </div>
 
         {/* Info Grid */}
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))', gap:24, marginBottom:32 }}>
+        <div className="admin-details-grid" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))', gap:24, marginBottom:32 }}>
           {/* Account Details */}
           <div style={{ background:'#fff', borderRadius:20, padding:24, border:'1px solid #EDEDED' }}>
             <div style={{ fontFamily:'Cabinet Grotesk', fontSize:20, fontWeight:800, marginBottom:16 }}>Account Information</div>

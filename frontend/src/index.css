@@ -127,7 +127,7 @@ h1, h2, h3, h4 { font-family: 'Cabinet Grotesk', sans-serif; }
 }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
 
@@ -180,4 +180,298 @@ input:focus, textarea:focus, select:focus {
 
 .fade-in-page {
   animation: fadeIn 0.5s ease-out both;
+}
+
+/* Mobile-friendly responsive fixes */
+@media (max-width: 900px) {
+  .landing-nav { padding: 0 16px !important; height: auto !important; min-height: 68px !important; }
+  .landing-nav > div:last-child { gap: 8px !important; }
+  .landing-page section, .landing-page footer { padding-left: 16px !important; padding-right: 16px !important; }
+  .landing-hero-content { padding: 80px 16px 40px !important; }
+  .landing-hero-content h1 { max-width: 100% !important; font-size: clamp(28px, 11vw, 54px) !important; }
+  .landing-hero-content p { max-width: 100% !important; margin-bottom: 28px !important; }
+  .landing-hero-cta { flex-direction: column !important; gap: 12px !important; }
+  .landing-service-pills { gap: 8px !important; justify-content: center !important; }
+  .landing-stats { padding: 40px 16px !important; }
+  .landing-how { padding: 56px 16px !important; }
+  .landing-how > div:first-child { margin-bottom: 40px !important; }
+  .landing-how div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .landing-how .card-hover { padding: 24px 20px !important; }
+  .landing-cta { margin: 0 16px 56px !important; padding: 48px 24px !important; }
+  .landing-footer { padding: 24px 16px !important; flex-direction: column !important; align-items: flex-start !important; }
+  .landing-footer > div:last-child { gap: 12px !important; }
+  .landing-footer button { width: 100% !important; }
+}
+
+@media (max-width: 768px) {
+  .home-header { flex-direction: column !important; align-items: flex-start !important; gap: 12px !important; padding: 12px 16px !important; }
+  .home-hero { padding: 24px 16px 32px !important; }
+  .home-hero-content { padding: 0 !important; }
+  .home-hero-content .slide-up-2 { font-size: clamp(28px, 10vw, 38px) !important; }
+  .home-hero-content .slide-up { font-size: 14px !important; }
+  .home-body { padding: 0 12px !important; }
+  .home-search-wrap { margin: -12px 0 18px !important; }
+  .home-search-bar { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
+  .home-search-bar input { width: 100% !important; }
+  .home-services-grid {
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 6px !important;
+  }
+  .home-services-grid > div {
+    padding: 12px 4px !important;
+    border-radius: 14px !important;
+  }
+  .home-services-grid > div > div:first-child {
+    font-size: 24px !important;
+    margin-bottom: 4px !important;
+  }
+  .home-services-grid > div > div:last-child {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+  }
+  .home-section-head { flex-direction: column !important; align-items: flex-start !important; gap: 12px !important; }
+  .home-section-head button { align-self: stretch !important; }
+  .home-rec-list .card-hover { flex-direction: column !important; align-items: flex-start !important; }
+  .home-rec-list .card-hover > div:last-child { width: 100% !important; }
+  .home-rec-list .card-hover > div[style*="color:#FF4500"] { margin-top: 10px !important; }
+  .home-bottom-nav { padding: 10px 0 16px !important; }
+
+  /* Provider Profile (Customer View) Mobile CSS */
+  .profile-hero { padding: 20px 12px 24px !important; }
+  .profile-hero-content { flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 16px !important; }
+  .profile-info { display: flex; flex-direction: column; align-items: center !important; }
+  .profile-badges { justify-content: center !important; gap: 8px !important; }
+  .profile-body { padding: 12px !important; }
+  .profile-card { padding: 16px !important; }
+  .profile-subservice-row { padding-left: 0 !important; gap: 12px !important; }
+
+  /* Booking Checkout Page Mobile CSS */
+  .booking-header { padding: 12px 16px !important; }
+  .booking-body { padding: 12px !important; }
+  .booking-card { padding: 16px !important; }
+
+  /* Customer Bookings Page Mobile CSS */
+  .bookings-stats-row { grid-template-columns: repeat(2, 1fr) !important; }
+  .bookings-card { flex-direction: row !important; align-items: flex-start !important; }
+
+  /* Auth Pages Mobile CSS */
+  .auth-page {
+    flex-direction: column !important;
+  }
+  .auth-left {
+    display: none !important;
+  }
+  .auth-right {
+    padding: 16px 12px !important;
+    width: 100% !important;
+    flex: 1 !important;
+  }
+  .auth-card {
+    padding: 32px 20px !important;
+    box-shadow: none !important;
+    margin: 12px 0 !important;
+    border-radius: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .auth-service-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Admin Pages Mobile CSS */
+  .admin-container {
+    flex-direction: column !important;
+  }
+  .admin-mobile-header {
+    display: none; /* hidden by default, visible on mobile */
+  }
+  
+  @media (max-width: 768px) {
+    .admin-mobile-header {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      background: #0D0D0D;
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 1001;
+      border-bottom: 1px solid #222;
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .admin-sidebar {
+      position: fixed !important;
+      top: 60px !important;
+      left: -220px !important;
+      width: 220px !important;
+      height: calc(100vh - 60px) !important;
+      z-index: 1000 !important;
+      transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .admin-sidebar.open {
+      left: 0 !important;
+    }
+    .admin-menu-toggle {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-main {
+      padding: 20px 16px !important;
+    }
+    .admin-stats-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    
+    .admin-verif-row {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      text-align: center !important;
+      gap: 12px !important;
+    }
+    .admin-verif-row > div:first-child {
+      margin: 0 auto !important;
+    }
+    
+    .admin-provider-row {
+      flex-direction: column !important;
+      align-items: center !important;
+      text-align: center !important;
+    }
+    .admin-provider-row > div:first-child {
+      margin: 0 auto !important;
+    }
+    .admin-provider-info-wrap {
+      width: 100% !important;
+    }
+    .admin-provider-header-row {
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+    .admin-provider-actions {
+      align-items: center !important;
+      width: 100% !important;
+      margin-top: 12px !important;
+    }
+    .admin-provider-actions div {
+      justify-content: center !important;
+      width: 100% !important;
+    }
+    
+    .admin-booking-row {
+      flex-direction: column !important;
+      align-items: center !important;
+      text-align: center !important;
+    }
+    .admin-booking-row > div:first-child {
+      margin: 0 auto !important;
+    }
+    .admin-booking-info-wrap {
+      width: 100% !important;
+    }
+    .admin-booking-header-row {
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+    .admin-booking-actions {
+      align-items: center !important;
+      width: 100% !important;
+      margin-top: 12px !important;
+    }
+    
+    .admin-services-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .admin-service-form {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 12px !important;
+    }
+    
+    .admin-settings-grid-2, .admin-settings-grid-3 {
+      grid-template-columns: 1fr !important;
+    }
+    
+    .admin-details-header {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      text-align: center !important;
+    }
+    .admin-details-profile {
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+    .admin-details-actions {
+      justify-content: center !important;
+      margin-top: 12px !important;
+      flex-wrap: wrap !important;
+    }
+    .admin-details-grid {
+      grid-template-columns: 1fr !important;
+      gap: 16px !important;
+    }
+  }
+}
+
+.hide-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+.hide-on-mobile {
+  display: inline !important;
+}
+@media (max-width: 768px) {
+  .hide-on-mobile {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .landing-service-pills {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    width: 100% !important;
+    padding: 8px 12px !important;
+    box-sizing: border-box !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .landing-service-pills::-webkit-scrollbar {
+    display: none !important;
+  }
+  .landing-service-pills > div {
+    padding: 8px 14px !important;
+    font-size: 12px !important;
+    border-radius: 100px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .landing-service-pills span {
+    font-size: 14px !important;
+  }
+  .landing-hero-cta button { width: 100% !important; }
+  .landing-hero-content h1 { font-size: clamp(26px, 12vw, 42px) !important; }
+  .landing-hero-content p { font-size: 15px !important; }
+  .landing-nav { padding: 0 12px !important; }
+  .landing-page section, .landing-page footer { padding-left: 12px !important; padding-right: 12px !important; }
+  .bookings-card { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; }
 }

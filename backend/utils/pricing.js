@@ -26,10 +26,11 @@ const calculateBookingPricing = (baseAmount, paymentMode = 'upfront') => {
     balanceDue = roundMoney(totalPayable - finalPaidAmount);
     paymentProcessingFee = roundMoney(totalProcessingFee * 0.15);
   } else {
-    // post_service (Cash on Delivery)
-    finalPaidAmount = totalPayable;
-    paymentProcessingFee = totalProcessingFee;
-    balanceDue = totalPayable;
+    // post_service (Pay after job)
+    // Only payment processing fee is deducted (set to 0); base amount + other fees (5%) is payable by customer post-service
+    paymentProcessingFee = 0;
+    finalPaidAmount = amountToReceive;
+    balanceDue = amountToReceive;
   }
 
   return {

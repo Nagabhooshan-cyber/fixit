@@ -60,7 +60,7 @@ export default function MyBookings() {
       </div>
 
       {/* Stats row */}
-      <div style={s.statsRow}>
+      <div style={s.statsRow} className="bookings-stats-row">
         {[
           { label:'Total',     value:bookings.length,                 color:'#0D0D0D' },
           { label:'Active',    value:(counts.accepted||0)+(counts.in_progress||0), color:'#1565C0' },
@@ -75,7 +75,7 @@ export default function MyBookings() {
       </div>
 
       {/* Filter tabs */}
-      <div style={s.tabsWrap}>
+      <div style={s.tabsWrap} className="bookings-tabs-wrap">
         {['all','pending','accepted','in_progress','completed','cancelled'].map(f => (
           <button key={f} onClick={() => setFilter(f)}
             style={{ ...s.tab, ...(filter===f ? s.tabActive : {}) }}>
@@ -90,7 +90,7 @@ export default function MyBookings() {
       </div>
 
       {/* Booking list */}
-      <div style={s.body}>
+      <div style={s.body} className="bookings-body">
         {loading ? (
           [...Array(3)].map((_, i) => (
             <div key={i} style={s.skeleton}>
@@ -115,7 +115,7 @@ export default function MyBookings() {
             const icon = SERVICE_ICONS[b.service] || '🛠️';
             const provider = b.provider?.user;
             return (
-              <div key={b._id} className="card-hover slide-up" style={{ ...s.card, animationDelay:`${i*0.07}s` }}>
+              <div key={b._id} className="card-hover slide-up bookings-card" style={{ ...s.card, animationDelay:`${i*0.07}s` }}>
                 {/* Service icon */}
                 <div style={{ ...s.cardIcon, background: st.bg }}>
                   <span style={{ fontSize:28 }}>{icon}</span>

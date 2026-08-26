@@ -170,13 +170,26 @@ export default function ProviderProfilePage() {
   };
 
   const buildServicesPayload = () => {
-    return selectedTypes.map(type => ({
-      type,
-      customName: customNames[type] || undefined,
-      subServices: (subServices[type] || [])
-        .filter(ss => ss.enabled && ss.name && ss.price > 0)
-        .map(ss => ({ name: ss.name, price: Number(ss.price) })),
-    }));
+    return selectedTypes.map(type => {
+      if (type === 'other') {
+        const customNameVal = customNames['other'] || 'Other Service';
+        return {
+          type,
+          customName: customNameVal,
+          subServices: [{ name: customNameVal, price: 350 }],
+        };
+      }
+      const category = availableCategories.find(c => c.name === type);
+      const catalog = category ? category.subServices : [];
+      return {
+        type,
+        customName: customNames[type] || undefined,
+        subServices: catalog.map(ss => ({
+          name: ss.name,
+          price: Number(ss.defaultPrice || 100),
+        })),
+      };
+    });
   };
 
   const handleSave = async () => {
@@ -284,23 +297,7 @@ export default function ProviderProfilePage() {
                 </div>
               )}
 
-              <div style={{ fontSize:12, color:'#8A8A8A', marginBottom:8, fontWeight:600 }}>
-                Toggle services and set prices <span style={{ color:'#aaa', fontWeight:400 }}>(optional — you can add later)</span>:
-              </div>
 
-              {(subServices[type]||[]).map((ss, idx) => (
-                <div key={idx} style={{ display:'flex', alignItems:'center', gap:8, marginBottom:8 }}>
-                  <input type="checkbox" checked={ss.enabled}
-                    onChange={() => toggleSubService(type, idx)}
-                    style={{ width:16, height:16, accentColor:'#FF4500', flexShrink:0 }} />
-                  <span style={{ flex:2, fontSize:13, color: ss.enabled?'#0D0D0D':'#aaa' }}>{ss.name}</span>
-                  <input type="number" placeholder="₹" value={ss.price}
-                    onChange={e => setSubServicePrice(type, idx, e.target.value)}
-                    disabled={!ss.enabled}
-                    style={{ ...s.input, width:72, padding:'8px 10px', fontSize:13, textAlign:'center', opacity:ss.enabled?1:0.4 }}
-                    min={1} />
-                </div>
-              ))}
             </div>
           ))}
         </div>

@@ -45,6 +45,7 @@ export default function AdminDashboard() {
   const [cancelPolicy, setCancelPolicy] = useState({ freeCancelHours:24, penaltyPercent:50 });
   const [savingPolicy, setSavingPolicy] = useState(false);
   const [settlingId, setSettlingId] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => { loadAll(); }, []);
 
@@ -248,17 +249,27 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div style={{ display:'flex', minHeight:'100vh', fontFamily:"'Satoshi',sans-serif", background:'#FAFAF8' }}>
+    <div className="admin-container" style={{ display:'flex', minHeight:'100vh', fontFamily:"'Satoshi',sans-serif", background:'#FAFAF8' }}>
+
+      {/* Mobile Header */}
+      <div className="admin-mobile-header">
+        <div style={{ fontFamily:'Cabinet Grotesk', fontSize:20, fontWeight:900, color:'#fff' }}>
+          Fix<span style={{color:'#FF4500'}}>It</span> Admin
+        </div>
+        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="admin-menu-toggle">
+          {sidebarOpen ? '✕' : '☰'}
+        </button>
+      </div>
 
       {/* Sidebar */}
-      <div style={{ width:220, background:'#0D0D0D', padding:'28px 16px', display:'flex', flexDirection:'column', gap:4, position:'sticky', top:0, height:'100vh', overflowY:'auto' }}>
+      <div className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`} style={{ width:220, background:'#0D0D0D', padding:'28px 16px', display:'flex', flexDirection:'column', gap:4, position:'sticky', top:0, height:'100vh', overflowY:'auto' }}>
         <div style={{ fontFamily:'Cabinet Grotesk', fontSize:20, fontWeight:900, color:'#fff', marginBottom:8, padding:'0 8px' }}>
           Fix<span style={{color:'#FF4500'}}>It</span> Admin
         </div>
-        <div style={{ fontSize:11, color:'#555', padding:'0 8px', marginBottom:20 }}>admin@fixit.com</div>
+        <div style={{ fontSize:11, color:'#555', padding:'0 8px', marginBottom:20 }}>{process.env.REACT_APP_ADMIN_EMAIL || 'Administrator'}</div>
 
         {NAV.map(item => (
-          <button key={item.id} onClick={() => { setTab(item.id); setSearch(''); setFilter('all'); }}
+          <button key={item.id} onClick={() => { setTab(item.id); setSearch(''); setFilter('all'); setSidebarOpen(false); }}
             style={{
               display:'flex', alignItems:'center', gap:10, padding:'12px 12px',
               borderRadius:12, border:'none', cursor:'pointer', fontFamily:'Satoshi',
@@ -280,7 +291,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Main */}
-      <div style={{ flex:1, padding:'36px 32px', overflowY:'auto', position:'relative' }}>
+      <div className="admin-main" style={{ flex:1, padding:'36px 32px', overflowY:'auto', position:'relative' }}>
 
         {/* Search bar (for providers/users tabs) */}
         {(tab==='providers'||tab==='users') && (
@@ -308,7 +319,7 @@ export default function AdminDashboard() {
         {tab==='overview' && (
           <>
             <div style={{ fontFamily:'Cabinet Grotesk', fontSize:30, fontWeight:900, letterSpacing:'-1px', marginBottom:24 }}>Dashboard Overview</div>
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:16, marginBottom:32 }}>
+            <div className="admin-stats-grid" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:16, marginBottom:32 }}>
               {STAT_CARDS.map(c => (
                 <div key={c.label} className="card-hover" style={{ borderRadius:20, padding:'22px 20px', background:c.bg, textAlign:'center' }}>
                   <div style={{ fontSize:28, marginBottom:8 }}>{c.icon}</div>
@@ -326,7 +337,7 @@ export default function AdminDashboard() {
               </div>
             ) : (
               providers.filter(p=>p.status==='pending').slice(0,5).map(p => (
-                <div key={p._id} style={{ display:'flex', alignItems:'center', gap:14, background:'#fff', borderRadius:16, padding:'14px 18px', border:'1.5px solid #FFE082', marginBottom:10 }}>
+                <div key={p._id} className="admin-verif-row" style={{ display:'flex', alignItems:'center', gap:14, background:'#fff', borderRadius:16, padding:'14px 18px', border:'1.5px solid #FFE082', marginBottom:10 }}>
                   <div style={{ width:44, height:44, borderRadius:'50%', background:'linear-gradient(135deg,#FF4500,#CC3700)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, color:'#fff', fontWeight:700, flexShrink:0 }}>
                     {p.user?.name?.[0]}
                   </div>
@@ -334,7 +345,7 @@ export default function AdminDashboard() {
                     <NameLink name={p.user?.name} onClick={() => navigate(`/admin/providers/${p._id}`)} />
                     <div style={{ fontSize:12, color:'#8A8A8A' }}>{p.user?.email} · {p.services?.map(s=>s.type).join(', ')}</div>
                   </div>
-                  <div style={{ display:'flex', gap:8 }}>
+                  <div style={{ display:'flex', gap:8 }} className="admin-row-actions">
                     <button onClick={() => verifyProvider(p._id)} style={{ padding:'8px 16px', borderRadius:100, border:'none', background:'#FF4500', color:'#fff', fontSize:13, fontWeight:700, cursor:'pointer' }}>✅ Verify</button>
                     <button onClick={() => rejectProvider(p._id)} style={{ padding:'8px 16px', borderRadius:100, border:'1.5px solid #EDEDED', background:'#fff', color:'#555', fontSize:13, cursor:'pointer' }}>❌ Reject</button>
                   </div>
@@ -352,12 +363,12 @@ export default function AdminDashboard() {
             </div>
             {loading ? <div style={{color:'#8A8A8A'}}>Loading...</div> : filteredProviders.map(p => (
               <div key={p._id} className="card-hover" style={{ background:'#fff', borderRadius:20, padding:'18px 20px', border:'1px solid #EDEDED', marginBottom:12 }}>
-                <div style={{ display:'flex', alignItems:'flex-start', gap:14 }}>
+                <div style={{ display:'flex', alignItems:'flex-start', gap:14 }} className="admin-provider-row">
                   <div style={{ width:52, height:52, borderRadius:'50%', background:'linear-gradient(135deg,#FF4500,#CC3700)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, color:'#fff', fontWeight:700, flexShrink:0, overflow:'hidden' }}>
                     {p.user?.avatar ? <img src={p.user.avatar} alt="" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/> : p.user?.name?.[0]}
                   </div>
-                  <div style={{ flex:1 }}>
-                    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:8 }}>
+                  <div style={{ flex:1 }} className="admin-provider-info-wrap">
+                    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:8 }} className="admin-provider-header-row">
                       <div>
                         <NameLink name={p.user?.name} onClick={() => navigate(`/admin/providers/${p._id}`)} />
                         <div style={{ fontSize:13, color:'#8A8A8A' }}>{p.user?.email} · {p.user?.phone}</div>
@@ -371,7 +382,7 @@ export default function AdminDashboard() {
                           <div style={{ fontSize:12, color:'#8A8A8A', marginTop:2 }}>📍 {p.location.address}</div>
                         )}
                       </div>
-                      <div style={{ display:'flex', flexDirection:'column', gap:8, alignItems:'flex-end' }}>
+                      <div style={{ display:'flex', flexDirection:'column', gap:8, alignItems:'flex-end' }} className="admin-provider-actions">
                         <span style={{
                           padding:'5px 12px', borderRadius:100, fontSize:12, fontWeight:700,
                           background: p.status==='approved'?'#E8F5E9':p.status==='rejected'?'#FFEBEE':'#FFF8E1',
@@ -451,15 +462,15 @@ export default function AdminDashboard() {
             {loading ? <div style={{color:'#8A8A8A'}}>Loading...</div> : filteredBookings.map(b => {
               const st = STATUS_BADGE[b.status] || STATUS_BADGE.pending;
               return (
-                <div key={b._id} className="card-hover" onClick={() => { setSelectedBooking(b); setAdminStatus(b.status); }}
+                <div key={b._id} className="card-hover admin-booking-row" onClick={() => { setSelectedBooking(b); setAdminStatus(b.status); }}
                   style={{ display:'flex', alignItems:'flex-start', gap:14, background:'#fff', borderRadius:16, padding:'14px 18px', border:'1px solid #EDEDED', marginBottom:10, cursor:'pointer', transition:'box-shadow 0.2s' }}
                   onMouseEnter={e => e.currentTarget.style.boxShadow='0 4px 20px rgba(0,0,0,0.08)'}
                   onMouseLeave={e => e.currentTarget.style.boxShadow='none'}>
                   <div style={{ width:42, height:42, borderRadius:12, background:'#FBE9E7', display:'flex', alignItems:'center', justifyContent:'center', fontSize:20, flexShrink:0 }}>
                     {SERVICE_ICONS[b.service]||'🛠️'}
                   </div>
-                  <div style={{ flex:1 }}>
-                    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:8 }}>
+                  <div style={{ flex:1 }} className="admin-booking-info-wrap">
+                    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:8 }} className="admin-booking-header-row">
                       <div>
                         <div style={{ fontFamily:'Cabinet Grotesk', fontWeight:800, fontSize:15 }}>{b.subService || b.service}</div>
                         <div style={{ fontSize:13, color:'#555', marginTop:2 }}>
@@ -467,12 +478,12 @@ export default function AdminDashboard() {
                         </div>
                         <div style={{ fontSize:12, color:'#8A8A8A', marginTop:4 }}>
                           📅 {new Date(b.scheduledAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
-                          &nbsp;·&nbsp; ₹{b.amount} + ₹{b.platformFee} fee
+                          &nbsp;·&nbsp; ₹{b.amount} + ₹{b.platformFee} other fees
                           &nbsp;·&nbsp; {b.paymentMode==='upfront'?'💳 Upfront':'🤝 Pay after'}
                         </div>
                         <div style={{ fontSize:11, color:'#aaa' }}>ID: {b._id}</div>
                       </div>
-                      <div style={{ display:'flex', flexDirection:'column', gap:6, alignItems:'flex-end' }}>
+                      <div style={{ display:'flex', flexDirection:'column', gap:6, alignItems:'flex-end' }} className="admin-booking-actions">
                         <span style={{ padding:'5px 12px', borderRadius:100, fontSize:12, fontWeight:700, background:st.bg, color:st.color, textTransform:'capitalize', whiteSpace:'nowrap' }}>
                           {b.status?.replace('_',' ')}
                         </span>
@@ -494,7 +505,7 @@ export default function AdminDashboard() {
             {selectedBooking && (
               <div style={{ position:'fixed', top:0, left:0, right:0, bottom:0, background:'rgba(0,0,0,0.55)', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:20 }}
                 onClick={e => { if(e.target===e.currentTarget) setSelectedBooking(null); }}>
-                <div style={{ background:'#fff', borderRadius:24, padding:32, maxWidth:600, width:'100%', maxHeight:'90vh', overflowY:'auto', boxShadow:'0 24px 64px rgba(0,0,0,0.25)' }}>
+                <div className="admin-modal-card" style={{ background:'#fff', borderRadius:24, padding:32, maxWidth:600, width:'100%', maxHeight:'90vh', overflowY:'auto', boxShadow:'0 24px 64px rgba(0,0,0,0.25)' }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
                     <div style={{ fontFamily:'Cabinet Grotesk', fontSize:22, fontWeight:900 }}>Booking Details</div>
                     <button onClick={() => setSelectedBooking(null)} style={{ width:32, height:32, borderRadius:'50%', border:'1.5px solid #EDEDED', background:'#fff', fontSize:18, cursor:'pointer' }}>×</button>
@@ -651,7 +662,7 @@ export default function AdminDashboard() {
             </div>
             <p style={{ color:'#8A8A8A', marginBottom:24 }}>Manage parent categories and their default sub-services globally.</p>
             
-            <form onSubmit={handleAddCategory} style={{ display:'flex', gap:10, marginBottom:24, background:'#fff', padding:20, borderRadius:16, border:'1px solid #EDEDED', alignItems:'flex-end' }}>
+            <form onSubmit={handleAddCategory} className="admin-service-form" style={{ display:'flex', gap:10, marginBottom:24, background:'#fff', padding:20, borderRadius:16, border:'1px solid #EDEDED', alignItems:'flex-end' }}>
               <div style={{ flex:1 }}>
                 <label style={{ fontSize:12, fontWeight:700, color:'#555', marginBottom:4, display:'block' }}>Internal Name (e.g. plumber)</label>
                 <input value={newCat.name} onChange={e=>setNewCat({...newCat, name:e.target.value.toLowerCase()})} required style={{ width:'100%', padding:'10px', borderRadius:8, border:'1px solid #EDEDED' }} />
@@ -667,7 +678,7 @@ export default function AdminDashboard() {
               <button type="submit" style={{ padding:'10px 20px', borderRadius:8, background:'#FF4500', color:'#fff', border:'none', fontWeight:700, cursor:'pointer' }}>+ Add Category</button>
             </form>
 
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:20 }}>
+            <div className="admin-services-grid" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:20 }}>
               {serviceCategories.map(cat => (
                 <div key={cat._id} style={{ background:'#fff', borderRadius:16, border:'1px solid #EDEDED', overflow:'hidden' }}>
                   <div style={{ background:'#FAFAF8', padding:'16px', borderBottom:'1px solid #EDEDED', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
@@ -722,7 +733,7 @@ export default function AdminDashboard() {
                 <textarea value={supportSettings.aim} onChange={e=>setSupportSettings({...supportSettings, aim:e.target.value})} rows={4} required
                   style={{ width:'100%', padding:'12px 16px', borderRadius:12, border:'1.5px solid #EDEDED', fontFamily:'Satoshi', outline:'none', fontSize:14 }} />
               </div>
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:20 }}>
+              <div className="admin-settings-grid-2" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:20 }}>
                 <div>
                   <label style={{ fontSize:13, fontWeight:700, color:'#555', marginBottom:6, display:'block' }}>Support Email</label>
                   <input type="email" value={supportSettings.supportEmail} onChange={e=>setSupportSettings({...supportSettings, supportEmail:e.target.value})} required
@@ -742,7 +753,7 @@ export default function AdminDashboard() {
               
               <div style={{ borderTop:'1px solid #EDEDED', margin:'8px 0' }} />
               
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:20 }}>
+              <div className="admin-settings-grid-3" style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:20 }}>
                 <div>
                   <label style={{ fontSize:13, fontWeight:700, color:'#555', marginBottom:6, display:'block' }}>LinkedIn Link</label>
                   <input type="url" value={supportSettings.linkedin} onChange={e=>setSupportSettings({...supportSettings, linkedin:e.target.value})} required

@@ -7,14 +7,15 @@ const { calculateBookingPricing, toPaise } = require('../utils/pricing');
 
 const recordCompletedBookingLedger = async (booking) => {
   const isUpfront = booking.paymentMode === 'upfront';
+  const fee = booking.platformFee || 0;
   const providerUpdate = isUpfront
     ? { $inc: { upfrontEarnings: booking.amount || 0 } }
-    : { $inc: { directEarnings: booking.amount || 0, platformFeesOwed: booking.platformFee || 0 } };
+    : { $inc: { directEarnings: (booking.amount || 0) + fee, platformFeesOwed: fee } };
   const revenueField = isUpfront ? 'platformFeeUpfront' : 'platformFeeDirect';
 
   await Promise.all([
     Provider.findByIdAndUpdate(booking.provider._id || booking.provider, providerUpdate),
-    AppRevenue.findOneAndUpdate({}, { $inc: { [revenueField]: booking.platformFee || 0 } }, { upsert: true }),
+    AppRevenue.findOneAndUpdate({}, { $inc: { [revenueField]: fee } }, { upsert: true }),
   ]);
 };
 
@@ -228,6 +229,40 @@ const requestEndOtp = async (req, res) => {
   }
 };
 
+// PUT /api/bookings/:id/mark-paid — provider marks a completed offline booking as paid
+const markBookingPaid = async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id).populate('provider');
+    if (!booking) return res.status(404).json({ message: 'Booking not found' });
+    if (String(booking.provider._id || booking.provider) !== String(req.user._id)) {
+      return res.status(403).json({ message: 'Not authorized to update this booking' });
+    }
+    if (booking.status !== 'completed') {
+      return res.status(400).json({ message: 'Booking payment can only be marked after completion' });
+    }
+    if (booking.paymentStatus === 'paid') {
+      return res.json({ message: 'Booking is already marked as paid', booking });
+    }
+
+    if (booking.paymentMode === 'post_service') {
+      booking.finalPaidAmount = booking.amountToReceive || (booking.amount + booking.platformFee);
+      booking.balanceDue = 0;
+    } else if (booking.paymentMode === 'token_deposit') {
+      const remaining = booking.balanceDue || ((booking.amountToReceive || 0) - (booking.tokenPaidAmount || 0));
+      booking.finalPaidAmount = (booking.tokenPaidAmount || 0) + remaining;
+      booking.balanceDue = 0;
+    } else {
+      return res.status(400).json({ message: 'Only pay-after or token deposit bookings can be marked paid manually' });
+    }
+
+    booking.paymentStatus = 'paid';
+    await booking.save();
+    res.json({ message: 'Booking marked as paid', booking });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 // DELETE /api/bookings/:id — customer cancels booking with cancellation policy logic
 const cancelBooking = async (req, res) => {
   try {
@@ -377,4 +412,4 @@ const autoMatchProvider = async (req, res) => {
   }
 };
 
-module.exports = { createBooking, getMyBookings, getProviderBookings, getBooking, updateStatus, cancelBooking, requestEndOtp, rescheduleBooking, autoMatchProvider };
+module.exports = { createBooking, getMyBookings, getProviderBookings, getBooking, updateStatus, cancelBooking, requestEndOtp, rescheduleBooking, autoMatchProvider, markBookingPaid };

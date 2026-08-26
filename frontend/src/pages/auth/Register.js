@@ -174,9 +174,9 @@ export default function Register() {
   );
 
   return (
-    <div style={s.page}>
+    <div style={s.page} className="auth-page">
       {/* Left */}
-      <div style={s.left}>
+      <div style={s.left} className="auth-left">
         <div className="blob-anim" style={{ position: 'absolute', width: 500, height: 500, background: 'radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 70%)', top: '-20%', left: '-20%', pointerEvents: 'none' }} />
         <div style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ fontFamily: 'Cabinet Grotesk', fontSize: 36, fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-1.5px', marginBottom: 16 }}>
@@ -206,8 +206,8 @@ export default function Register() {
       </div>
 
       {/* Right */}
-      <div style={s.right}>
-        <div className="slide-up" style={s.card}>
+      <div style={s.right} className="auth-right">
+        <div className="slide-up auth-card" style={s.card}>
           <div style={s.logo} onClick={() => navigate('/')}>Fix<span style={{ color: '#FF4500' }}>It</span></div>
 
           {/* Step 0 */}
@@ -252,7 +252,7 @@ export default function Register() {
                 {/* Service type chips */}
                 <div>
                   <label style={s.label}>Service categories <span style={{ color: '#FF4500' }}>*</span></label>
-                  <div style={s.serviceGrid}>
+                  <div style={s.serviceGrid} className="auth-service-grid">
                     {availableCategories.map(cat => (
                       <button key={cat.name} type="button" onClick={() => toggleType(cat.name)}
                         style={{ ...s.chip, ...(selectedTypes.includes(cat.name) ? s.chipActive : {}) }}>

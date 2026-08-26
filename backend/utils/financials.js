@@ -57,8 +57,9 @@ const getProviderLedger = async (provider) => {
     }
     if (booking.status === 'completed' && booking.paymentMode === 'post_service') {
       const pricing = calculateBookingPricing(booking.amount, booking.paymentMode);
-      ledger.directEarnings += booking.amount || 0;
-      ledger.platformFeesOwed += pricing.platformFee;
+      const fee = booking.platformFee || pricing.platformFee || 0;
+      ledger.directEarnings += (booking.amount || 0) + fee;
+      ledger.platformFeesOwed += fee;
     }
     ledger.penaltyDeductions += booking.providerPenalty || 0;
     return ledger;

@@ -20,7 +20,7 @@ export default function LocateMap() {
   return (
     <div style={{ fontFamily:"'Satoshi',sans-serif", background:'#FAFAF8', color:'#0D0D0D', minHeight:'100vh', display:'flex', flexDirection:'column' }}>
       {/* Sticky nav */}
-      <nav style={{
+      <nav className="landing-nav" style={{
         position:'fixed', top:0, left:0, right:0, zIndex:100,
         padding:'0 48px', height:68,
         display:'flex', alignItems:'center', justifyContent:'space-between',
@@ -32,19 +32,20 @@ export default function LocateMap() {
         <div style={{ fontFamily:'Cabinet Grotesk', fontSize:26, fontWeight:900, letterSpacing:'-0.5px', cursor:'pointer' }} onClick={() => navigate('/')}>
           Fix<span style={{ color:'#FF4500' }}>It</span>
         </div>
-        <div style={{ display:'flex', gap:12 }}>
+        <div style={{ display:'flex', gap:12, flexShrink:0 }}>
           <button onClick={() => navigate('/contact')} style={{
             padding:'10px 24px', borderRadius:100, border:'1.5px solid #0D0D0D',
             background:'transparent', fontFamily:'Satoshi', fontSize:14, fontWeight:600, cursor:'pointer',
-            transition:'all 0.2s',
+            transition:'all 0.2s', flexShrink:0
           }}
-            onMouseOver={e => { e.target.style.background='#0D0D0D'; e.target.style.color='#fff'; }}
-            onMouseOut={e => { e.target.style.background='transparent'; e.target.style.color='#0D0D0D'; }}
-          >← Contact Support</button>
+            onMouseOver={e => { e.currentTarget.style.background='#0D0D0D'; e.currentTarget.style.color='#fff'; }}
+            onMouseOut={e => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#0D0D0D'; }}
+          >← Contact <span className="hide-on-mobile">Support</span></button>
           
           <button onClick={() => navigate('/')} className="btn-hover" style={{
             padding:'10px 24px', borderRadius:100, border:'none',
             background:'#FF4500', color:'#fff', fontFamily:'Satoshi', fontSize:14, fontWeight:700, cursor:'pointer',
+            flexShrink:0
           }}>Home</button>
         </div>
       </nav>

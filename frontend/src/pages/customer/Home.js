@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getCurrentLocation, reverseGeocode } from '../../services/map.service';
 import api from '../../services/api';
+import LocationPicker from '../../components/common/LocationPicker';
 
 const SERVICES = [
   { value:'plumber',     label:'Plumber',     icon:'🔧', bg:'linear-gradient(135deg,#E3F2FD,#BBDEFB)', accent:'#1565C0' },
@@ -28,13 +29,30 @@ export default function Home() {
   useEffect(() => {
     const h = new Date().getHours();
     setGreeting(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
-    getCurrentLocation().then(async ({ lat, lon }) => {
-      setCoords({ lat, lon });
-      const addr = await reverseGeocode(lat, lon);
-      setLocation(addr.split(',').slice(0,2).join(','));
-      const { data } = await api.get(`/providers/recommendations?lat=${lat}&lon=${lon}`);
-      setRecs(data.recommendations || []);
-    }).catch(() => setLocation('India'));
+    
+    const storedCoords = localStorage.getItem('fixit_user_coords');
+    const storedAddress = localStorage.getItem('fixit_user_address');
+
+    if (storedCoords && storedAddress) {
+      const parsedCoords = JSON.parse(storedCoords);
+      setCoords(parsedCoords);
+      setLocation(storedAddress);
+      api.get(`/providers/recommendations?lat=${parsedCoords.lat}&lon=${parsedCoords.lon}`)
+        .then(({ data }) => setRecs(data.recommendations || []))
+        .catch(() => {});
+    } else {
+      getCurrentLocation().then(async ({ lat, lon }) => {
+        const parsedCoords = { lat, lon };
+        setCoords(parsedCoords);
+        const addr = await reverseGeocode(lat, lon);
+        const shortAddr = addr.split(',').slice(0,2).join(',');
+        setLocation(shortAddr);
+        localStorage.setItem('fixit_user_coords', JSON.stringify(parsedCoords));
+        localStorage.setItem('fixit_user_address', shortAddr);
+        const { data } = await api.get(`/providers/recommendations?lat=${lat}&lon=${lon}`);
+        setRecs(data.recommendations || []);
+      }).catch(() => setLocation('India'));
+    }
   }, []);
 
   const doSearch = () => {
@@ -69,12 +87,44 @@ export default function Home() {
   };
 
   return (
-    <div style={s.page} className="fade-in-page">
+    <div style={s.page} className="fade-in-page home-page">
       {/* Sticky header */}
-      <header style={s.header}>
+      <header style={s.header} className="home-header">
         <div>
           <div style={s.logo}>Fix<span style={{color:'#FF4500'}}>It</span></div>
-          <div style={s.loc}>📍 {location}</div>
+          <div style={{ marginTop: 4 }}>
+            <LocationPicker
+              value={{ coords, address: location }}
+              onChange={({ coords: newCoords, address: newAddress }) => {
+                setCoords(newCoords);
+                const shortAddr = newAddress.split(',').slice(0, 2).join(',');
+                setLocation(shortAddr);
+                localStorage.setItem('fixit_user_coords', JSON.stringify(newCoords));
+                localStorage.setItem('fixit_user_address', shortAddr);
+                api.get(`/providers/recommendations?lat=${newCoords.lat}&lon=${newCoords.lon}`)
+                  .then(({ data }) => setRecs(data.recommendations || []))
+                  .catch(() => {});
+              }}
+              placeholder="Select location"
+              customTrigger={
+                <div style={{
+                  fontSize: 12,
+                  color: '#FF4500',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  background: '#FFF5F2',
+                  padding: '3px 8px',
+                  borderRadius: 100,
+                  border: '1px solid #FF4500'
+                }}>
+                  📍 {location} <span style={{ fontSize: 9 }}>▼ Change</span>
+                </div>
+              }
+            />
+          </div>
         </div>
         <div style={{ display:'flex', gap:10, alignItems:'center' }}>
           <button onClick={() => navigate('/my-bookings')} style={s.navBtn}>My Bookings</button>
@@ -87,19 +137,19 @@ export default function Home() {
       </header>
 
       {/* Hero banner */}
-      <div style={s.heroBanner}>
+      <div style={s.heroBanner} className="home-hero">
         <div className="blob-anim" style={{ position:'absolute', width:300, height:300, background:'radial-gradient(circle,rgba(255,255,255,0.15) 0%,transparent 70%)', top:'-30%', right:'-10%', pointerEvents:'none' }} />
         <div className="float" style={{ position:'absolute', right:24, top:'50%', transform:'translateY(-50%)', fontSize:72, opacity:0.3 }}>🔧</div>
-        <div style={{ position:'relative', zIndex:1 }}>
+        <div style={{ position:'relative', zIndex:1 }} className="home-hero-content">
           <div className="slide-up" style={s.heroGreeting}>{greeting}, {user?.name?.split(' ')[0]} 👋</div>
           <div className="slide-up-2" style={s.heroTitle}>What do you<br/>need fixed?</div>
         </div>
       </div>
 
-      <div style={s.body}>
+      <div style={s.body} className="home-body">
         {/* Search bar */}
-        <div className="slide-up-3" style={s.searchWrap}>
-          <div style={s.searchBar}>
+        <div className="slide-up-3 home-search-wrap" style={s.searchWrap}>
+          <div style={s.searchBar} className="home-search-bar">
             <span style={{ fontSize:18, color:'#8A8A8A' }}>🔍</span>
             <input
               placeholder="Search plumber, electrician..."
@@ -114,11 +164,11 @@ export default function Home() {
         </div>
 
         {/* Services grid */}
-        <div className="slide-up-4" style={s.sectionHead}>
+        <div className="slide-up-4 home-section-head" style={s.sectionHead}>
           <div style={s.sectionTitle}>Services</div>
           <button onClick={() => navigate('/search')} style={s.seeAll}>See all →</button>
         </div>
-        <div style={s.grid}>
+        <div style={s.grid} className="home-services-grid">
           {SERVICES.map((sv, i) => (
             <div key={sv.value} className="card-hover"
               onClick={() => { const p = new URLSearchParams({service:sv.value}); if(coords){p.set('lat',coords.lat);p.set('lon',coords.lon);} navigate(`/search?${p}`); }}
@@ -174,7 +224,7 @@ export default function Home() {
             <div style={s.sectionHead}>
               <div style={s.sectionTitle}>⭐ Top picks near you</div>
             </div>
-            <div style={s.recList}>
+            <div style={s.recList} className="home-rec-list">
               {recs.map((p, i) => (
                 <div key={p._id} className="card-hover slide-up"
                   onClick={() => navigate(`/provider/${p._id}`)}
@@ -202,7 +252,7 @@ export default function Home() {
       </div>
 
       {/* Bottom nav */}
-      <nav style={s.bottomNav}>
+      <nav style={s.bottomNav} className="home-bottom-nav">
         {[
           { icon:'🏠', label:'Home',     path:'/home' },
           { icon:'🔍', label:'Search',   path:'/search' },
@@ -235,7 +285,7 @@ const s = {
   sectionHead: { display:'flex', justifyContent:'space-between', alignItems:'center', margin:'24px 0 12px' },
   sectionTitle:{ fontFamily:'Cabinet Grotesk', fontSize:20, fontWeight:900, letterSpacing:'-0.3px' },
   seeAll:      { background:'none', border:'none', color:'#FF4500', fontSize:13, fontWeight:700, cursor:'pointer' },
-  grid:        { display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:10, marginBottom:8 },
+  grid:        { display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:10, marginBottom:8 },
   serviceCard: { borderRadius:20, padding:'20px 10px', cursor:'pointer', display:'flex', flexDirection:'column', alignItems:'center', textAlign:'center' },
   recList:     { display:'flex', flexDirection:'column', gap:10 },
   recCard:     { display:'flex', alignItems:'center', gap:14, background:'#fff', borderRadius:20, padding:'16px', border:'1px solid #EDEDED' },

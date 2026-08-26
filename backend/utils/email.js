@@ -1,4 +1,11 @@
 const nodemailer = require('nodemailer');
+const { sendSms } = require('./sms');
+
+const sendSmsFallback = (phone, msg) => {
+  if (!phone) return;
+  const target = phone.startsWith('+') ? phone : `+91${phone}`;
+  sendSms(target, msg).catch(err => console.error('SMS fallback failed:', err));
+};
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -23,6 +30,7 @@ const sendEmail = async ({ to, subject, html, attachments }) => {
 
 // Verification email template
 const sendVerificationEmail = async (user, verifyUrl) => {
+  sendSmsFallback(user.phone, `Hi ${user.name}, please verify your FixIt account using this link: ${verifyUrl}`);
   return sendEmail({
     to: user.email,
     subject: 'Verify your FixIt account',
@@ -42,6 +50,7 @@ const sendVerificationEmail = async (user, verifyUrl) => {
 
 // Password reset email template
 const sendPasswordResetEmail = async (user, resetUrl) => {
+  sendSmsFallback(user.phone, `Hi ${user.name}, you requested a password reset. Use this link to reset it: ${resetUrl}. Link expires in 10 minutes.`);
   return sendEmail({
     to: user.email,
     subject: 'Reset your FixIt password',
@@ -61,6 +70,7 @@ const sendPasswordResetEmail = async (user, resetUrl) => {
 
 // Invoice email template
 const sendInvoiceEmail = async (user, booking) => {
+  sendSmsFallback(user.phone, `Hi ${user.name}, your payment for Booking #${booking._id.toString().slice(-6).toUpperCase()} was successful. Total paid: ₹${booking.finalPaidAmount || (booking.amount + booking.platformFee)}. Thanks for using FixIt!`);
   return sendEmail({
     to: user.email,
     subject: `Payment Successful - Invoice for Booking #${booking._id.toString().slice(-6).toUpperCase()}`,
@@ -92,10 +102,12 @@ const sendStatusUpdateEmail = async (user, booking, status, role) => {
     statusMsg = status === 'in_progress' ? 'has started your job and is currently in progress.' : 'has completed your job.';
     subjectStr = status === 'in_progress' ? 'Job Started' : 'Job Completed';
     title = `Hi ${user.name}, your service provider <strong>${booking.provider?.user?.name || 'Provider'}</strong> ${statusMsg}`;
+    sendSmsFallback(user.phone, `Hi ${user.name}, your provider ${booking.provider?.user?.name || 'Provider'} has marked Booking #${booking._id.toString().slice(-6).toUpperCase()} as ${status === 'in_progress' ? 'started' : 'completed'}.`);
   } else {
     statusMsg = status === 'in_progress' ? 'started and is currently in progress.' : 'completed successfully.';
     subjectStr = status === 'in_progress' ? 'Job Started' : 'Job Completed';
     title = `Hi ${user.name}, you have marked the job for <strong>${booking.customer?.name || 'Customer'}</strong> as ${statusMsg}`;
+    sendSmsFallback(user.phone, `Hi ${user.name}, you have marked Booking #${booking._id.toString().slice(-6).toUpperCase()} for ${booking.customer?.name || 'Customer'} as ${status === 'in_progress' ? 'started' : 'completed'}.`);
   }
   
   return sendEmail({
@@ -119,6 +131,7 @@ const sendStatusUpdateEmail = async (user, booking, status, role) => {
 
 // Booking Confirmation Email
 const sendBookingConfirmationEmail = async (user, booking) => {
+  sendSmsFallback(user.phone, `Hi ${user.name}, your booking request for ${booking.subService || booking.service} on ${new Date(booking.scheduledAt).toLocaleString()} has been received.`);
   return sendEmail({
     to: user.email,
     subject: `FixIt: Booking Confirmation (#${booking._id.toString().slice(-6).toUpperCase()})`,
@@ -139,6 +152,7 @@ const sendBookingConfirmationEmail = async (user, booking) => {
 
 // Provider Invitation Email
 const sendProviderInvitationEmail = async (providerUser, booking) => {
+  sendSmsFallback(providerUser.phone, `Hi ${providerUser.name}, you have a new job request for ${booking.subService || booking.service} (Est. Earn: ₹${booking.amount}). Log in to your dashboard to accept.`);
   return sendEmail({
     to: providerUser.email,
     subject: `FixIt: New Job Request! (#${booking._id.toString().slice(-6).toUpperCase()})`,
@@ -171,6 +185,7 @@ const sendProviderInvitationEmail = async (providerUser, booking) => {
 
 // Job Accepted Email
 const sendJobAcceptedEmail = async (user, booking, otp) => {
+  sendSmsFallback(user.phone, `Hi ${user.name}, your provider ${booking.provider?.user?.name || 'Provider'} accepted your job! Share this Start OTP when they arrive: ${otp}`);
   return sendEmail({
     to: user.email,
     subject: `FixIt: Your Job was Accepted! (#${booking._id.toString().slice(-6).toUpperCase()})`,
@@ -204,6 +219,7 @@ const sendJobAcceptedEmail = async (user, booking, otp) => {
 // OTP Email (For Completion)
 const sendOtpEmail = async (user, otp, type, booking) => {
   const typeText = type === 'end' ? 'complete' : 'start';
+  sendSmsFallback(user.phone, `Hi ${user.name}, your OTP to ${typeText} Booking #${booking._id.toString().slice(-6).toUpperCase()} is: ${otp}`);
   return sendEmail({
     to: user.email,
     subject: `FixIt: OTP to ${typeText} job (#${booking._id.toString().slice(-6).toUpperCase()})`,
@@ -227,6 +243,7 @@ const sendOtpEmail = async (user, otp, type, booking) => {
 
 // Provider Earnings Email
 const sendProviderEarningsEmail = async (providerUser, booking) => {
+  sendSmsFallback(providerUser.phone, `Hi ${providerUser.name}, earnings of ₹${booking.amount} for Booking #${booking._id.toString().slice(-6).toUpperCase()} have been released to your dashboard!`);
   return sendEmail({
     to: providerUser.email,
     subject: `FixIt: Earnings Released (#${booking._id.toString().slice(-6).toUpperCase()})`,
@@ -250,6 +267,7 @@ const sendProviderEarningsEmail = async (providerUser, booking) => {
 // Refund Email
 const sendRefundEmail = async (user, booking) => {
   const totalAmount = booking.finalPaidAmount || booking.amountToReceive || ((booking.amount || 0) + (booking.platformFee || 0));
+  sendSmsFallback(user.phone, `Hi ${user.name}, your booking has been refunded. A total refund of ₹${totalAmount} has been initiated.`);
   return sendEmail({
     to: user.email,
     subject: `FixIt: Refund Initiated (#${booking._id.toString().slice(-6).toUpperCase()})`,
@@ -380,7 +398,7 @@ const sendAdminTransactionNotification = async (booking) => {
                 <td style="padding:8px 0;color:#1a202c;font-weight:600;">₹${booking.amount}</td>
               </tr>
               <tr>
-                <td style="padding:8px 0;font-weight:600;color:#2d3748;">Platform Fee</td>
+                <td style="padding:8px 0;font-weight:600;color:#2d3748;">Other Fees (5%)</td>
                 <td style="padding:8px 0;color:#1a202c;font-weight:600;">₹${booking.platformFee}</td>
               </tr>
               <tr>

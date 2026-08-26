@@ -35,10 +35,10 @@ export default function Landing() {
   const parallaxY = (mousePos.y / window.innerHeight - 0.5) * 20;
 
   return (
-    <div style={{ fontFamily:"'Satoshi',sans-serif", background:'#FAFAF8', color:'#0D0D0D', overflowX:'hidden' }}>
+    <div className="landing-page" style={{ fontFamily:"'Satoshi',sans-serif", background:'#FAFAF8', color:'#0D0D0D', overflowX:'hidden' }}>
 
       {/* Sticky nav */}
-      <nav style={{
+      <nav className="landing-nav" style={{
         position:'fixed', top:0, left:0, right:0, zIndex:100,
         padding:'0 48px', height:68,
         display:'flex', alignItems:'center', justifyContent:'space-between',
@@ -104,7 +104,7 @@ export default function Landing() {
         }} />
 
         {/* Hero content */}
-        <div style={{ textAlign:'center', zIndex:2, padding:'120px 24px 80px' }}>
+        <div className="landing-hero-content" style={{ textAlign:'center', zIndex:2, padding:'120px 24px 80px', width:'100%', maxWidth:'100%', boxSizing:'border-box' }}>
           <div className="slide-up" style={{
             display:'inline-flex', alignItems:'center', gap:8,
             background:'linear-gradient(135deg,#fff5f2,#fff)',
@@ -132,7 +132,7 @@ export default function Landing() {
             Book verified plumbers, electricians, carpenters & cleaners near you — in minutes.
           </p>
 
-          <div className="slide-up-4" style={{ display:'flex', gap:12, justifyContent:'center', flexWrap:'wrap' }}>
+          <div className="slide-up-4 landing-hero-cta" style={{ display:'flex', gap:12, justifyContent:'center', flexWrap:'wrap' }}>
             <button onClick={() => navigate('/register')} className="btn-hover" style={{
               padding:'18px 40px', borderRadius:100, border:'none',
               background:'#FF4500', color:'#fff', fontSize:17, fontWeight:700,
@@ -149,7 +149,7 @@ export default function Landing() {
           </div>
 
           {/* Service pills */}
-          <div className="slide-up-5" style={{ display:'flex', gap:10, justifyContent:'center', flexWrap:'wrap', marginTop:48 }}>
+          <div className="slide-up-5 landing-service-pills" style={{ display:'flex', gap:10, justifyContent:'center', flexWrap:'wrap', marginTop:48 }}>
             {SERVICES.map(s => (
               <div key={s.label} className="card-hover" style={{
                 display:'flex', alignItems:'center', gap:8,
@@ -176,7 +176,7 @@ export default function Landing() {
       </div>
 
       {/* Stats */}
-      <section style={{ background:'#0D0D0D', padding:'64px 48px' }}>
+      <section className="landing-stats" style={{ background:'#0D0D0D', padding:'64px 48px' }}>
         <div style={{ maxWidth:900, margin:'0 auto', display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:32, textAlign:'center' }}>
           {STATS.map(s => (
             <div key={s.label} className="slide-up">
@@ -188,7 +188,7 @@ export default function Landing() {
       </section>
 
       {/* How it works */}
-      <section style={{ padding:'96px 48px', maxWidth:1100, margin:'0 auto' }}>
+      <section className="landing-how" style={{ padding:'96px 48px', maxWidth:1100, margin:'0 auto' }}>
         <div style={{ display:'flex', flexDirection:'column', alignItems:'center', marginBottom:64 }}>
           <div style={{ fontFamily:'Cabinet Grotesk', fontSize:'clamp(36px,5vw,64px)', fontWeight:900, textAlign:'center', letterSpacing:'-2px', lineHeight:1 }}>
             Three steps.<br/><span className="gradient-text">Any job done.</span>
@@ -218,7 +218,7 @@ export default function Landing() {
       </section>
 
       {/* CTA */}
-      <section style={{ margin:'0 24px 96px', borderRadius:32, background:'#0D0D0D', padding:'80px 48px', textAlign:'center', position:'relative', overflow:'hidden' }}>
+      <section className="landing-cta" style={{ margin:'0 24px 96px', borderRadius:32, background:'#0D0D0D', padding:'80px 48px', textAlign:'center', position:'relative', overflow:'hidden' }}>
         <div className="blob-anim" style={{ position:'absolute', width:500, height:500, background:'radial-gradient(circle, rgba(255,69,0,0.15) 0%, transparent 70%)', top:'50%', left:'50%', transform:'translate(-50%,-50%)', pointerEvents:'none' }} />
         <h2 style={{ fontFamily:'Cabinet Grotesk', fontSize:'clamp(32px,5vw,60px)', fontWeight:900, color:'#fff', letterSpacing:'-2px', marginBottom:16, position:'relative' }}>
           Ready to fix it?
@@ -232,7 +232,7 @@ export default function Landing() {
       </section>
 
       {/* Footer */}
-      <footer style={{ borderTop:'1px solid #EDEDED', padding:'32px 48px', display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:16 }}>
+      <footer className="landing-footer" style={{ borderTop:'1px solid #EDEDED', padding:'32px 48px', display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:16 }}>
         <div style={{ fontFamily:'Cabinet Grotesk', fontSize:24, fontWeight:900, letterSpacing:'-0.5px' }}>
           Fix<span style={{ color:'#FF4500' }}>It</span>
         </div>

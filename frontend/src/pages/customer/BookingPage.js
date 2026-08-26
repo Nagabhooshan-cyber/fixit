@@ -25,17 +25,32 @@ export default function BookingPage() {
   const locationState = useLocation();
   const { user } = useAuth();
   const selectedLocationRef = useRef(null);
-  const [debugInfo, setDebugInfo] = useState(null);
   
   const passedCartItems = locationState.state?.cartItems || [];
   const [provider, setProvider] = useState(null);
   const [loading, setLoading] = useState(false);
   const [payLoading, setPayLoading] = useState(false);
   const [cartItems, setCartItems] = useState(passedCartItems);
-  const [form, setForm] = useState({
-    service: '', description: '', scheduledAt: '',
-    paymentMode: 'upfront', hours: 1, location: null,
+  const [form, setForm] = useState(() => {
+    const storedCoords = localStorage.getItem('fixit_user_coords');
+    const storedAddress = localStorage.getItem('fixit_user_address');
+    let initialLoc = null;
+    if (storedCoords && storedAddress) {
+      initialLoc = { coords: JSON.parse(storedCoords), address: storedAddress };
+    }
+    return {
+      service: '', description: '', scheduledAt: '',
+      paymentMode: 'upfront', hours: 1, location: initialLoc,
+    };
   });
+
+  useEffect(() => {
+    const storedCoords = localStorage.getItem('fixit_user_coords');
+    const storedAddress = localStorage.getItem('fixit_user_address');
+    if (storedCoords && storedAddress) {
+      selectedLocationRef.current = { coords: JSON.parse(storedCoords), address: storedAddress };
+    }
+  }, []);
 
   useEffect(() => {
     api.get(`/providers/${id}`).then(({ data }) => {
@@ -82,7 +97,6 @@ export default function BookingPage() {
     if (cartItems.length === 0)
       return toast.error('Please add at least one service to your booking');
     if (!serviceToUse || !form.scheduledAt || !locToUse?.address || !locToUse?.coords?.lat || !locToUse?.coords?.lon) {
-      setDebugInfo({ at: new Date().toISOString(), form, locToUse, serviceToUse });
       return toast.error('Please fill all required fields and select a valid location');
     }
 
@@ -168,17 +182,7 @@ export default function BookingPage() {
 
   return (
     <div style={s.page} className="fade-in-page">
-      {debugInfo && (
-        <div style={{ position: 'fixed', top: 16, right: 16, zIndex: 99999, background: '#fff', border: '1px solid #FF4500', padding: 12, borderRadius: 8, width: 360, boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <strong style={{ color: '#CC3700' }}>Debug — location validation failed</strong>
-            <button onClick={() => setDebugInfo(null)} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}>✕</button>
-          </div>
-          <div style={{ fontSize: 12, color: '#333', maxHeight: 220, overflow: 'auto', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
-            {JSON.stringify(debugInfo, null, 2)}
-          </div>
-        </div>
-      )}
+
       {/* Razorpay processing overlay */}
       {payLoading && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
@@ -339,12 +343,7 @@ export default function BookingPage() {
             <span>Other Fees (5%)</span>
             <span>{pricing.platformFee > 0 ? formatMoney(pricing.platformFee) : '-'}</span>
           </div>
-          {form.paymentMode === 'post_service' ? (
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'rgba(255,255,255,0.8)', marginTop: 6 }}>
-              <span>Pay after Service Fee</span>
-              <span>{pricing.paymentProcessingFee > 0 ? formatMoney(pricing.paymentProcessingFee) : '-'}</span>
-            </div>
-          ) : (
+          {form.paymentMode !== 'post_service' && (
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'rgba(255,255,255,0.8)', marginTop: 6 }}>
               <span>Payment Processing Fee</span>
               <span>{pricing.paymentProcessingFee > 0 ? formatMoney(pricing.paymentProcessingFee) : '-'}</span>

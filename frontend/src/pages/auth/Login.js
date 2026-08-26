@@ -88,9 +88,9 @@ export default function Login() {
   };
 
   return (
-    <div style={s.page}>
+    <div style={s.page} className="auth-page">
       {/* Left panel */}
-      <div style={s.left}>
+      <div style={s.left} className="auth-left">
         <div className="blob-anim" style={{ position:'absolute', width:400, height:400, background:'radial-gradient(circle,rgba(255,255,255,0.15) 0%,transparent 70%)', top:'5%', right:'-10%', pointerEvents:'none' }} />
         <div style={{ position:'relative', zIndex:1 }}>
           <div className="float" style={{ fontSize:64, marginBottom:24 }}>🔧</div>
@@ -111,8 +111,8 @@ export default function Login() {
       </div>
 
       {/* Right panel */}
-      <div style={s.right}>
-        <div className="slide-up" style={s.card}>
+      <div style={s.right} className="auth-right">
+        <div className="slide-up auth-card" style={s.card}>
           <div style={s.logo} onClick={() => navigate('/')}>Fix<span style={{color:'#FF4500'}}>It</span></div>
 
           {!showForgot ? (

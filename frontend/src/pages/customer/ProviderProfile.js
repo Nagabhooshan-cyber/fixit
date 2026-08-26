@@ -71,72 +71,85 @@ export default function ProviderProfile() {
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <div style={s.page} className="fade-in-page">
+    <div style={s.page} className="fade-in-page provider-profile-page">
       {/* Hero header */}
-      <div style={s.hero}>
-        <button onClick={() => navigate(-1)} style={s.back}>←</button>
-        <div style={s.heroContent}>
-          <div style={s.avatar}>
-            {user?.avatar && !imgError
-              ? <img src={user.avatar} alt="" onError={() => setImgError(true)} style={{ width:'100%', height:'100%', borderRadius:'50%', objectFit:'cover' }} />
-              : <span style={{ fontFamily:'Cabinet Grotesk', fontSize:40, fontWeight:900, color:'#fff' }}>{user?.name?.[0]}</span>}
-          </div>
-          <div style={{ flex:1 }}>
-            <div style={{ fontFamily:'Cabinet Grotesk', fontSize:24, fontWeight:900, color:'#fff', letterSpacing:'-0.5px' }}>{user?.name}</div>
-            <div style={{ color:'rgba(255,255,255,0.75)', fontSize:14, marginTop:4, textTransform:'capitalize' }}>
-              {provider.services?.map(s => s.type).join(' · ')}
+      <div style={s.hero} className="profile-hero">
+        <div style={{ maxWidth: 600, margin: '0 auto', width: '100%' }}>
+          <button onClick={() => navigate(-1)} style={s.back}>←</button>
+          <div style={s.heroContent} className="profile-hero-content">
+            <div style={s.avatar} className="profile-avatar">
+              {user?.avatar && !imgError
+                ? <img src={user.avatar} alt="" onError={() => setImgError(true)} style={{ width:'100%', height:'100%', borderRadius:'50%', objectFit:'cover' }} />
+                : <span style={{ fontFamily:'Cabinet Grotesk', fontSize:40, fontWeight:900, color:'#fff' }}>{user?.name?.[0]}</span>}
             </div>
-            <div style={{ display:'flex', gap:12, marginTop:8, flexWrap:'wrap' }}>
-              {avgRating > 0 && (
-                <span style={{ background:'rgba(255,255,255,0.2)', color:'#fff', padding:'4px 12px', borderRadius:100, fontSize:13, fontWeight:700 }}>
-                  ⭐ {avgRating} ({provider.totalReviews} reviews)
+            <div style={{ flex:1 }} className="profile-info">
+              <div style={{ fontFamily:'Cabinet Grotesk', fontSize:26, fontWeight:900, color:'#fff', letterSpacing:'-0.5px', textTransform:'capitalize' }}>{user?.name}</div>
+              <div style={{ color:'rgba(255,255,255,0.85)', fontSize:14, marginTop:4, fontWeight:500, textTransform:'capitalize' }}>
+                {provider.services?.filter(s => s.type).map(s => s.type).join(' · ')}
+              </div>
+              <div style={{ display:'flex', gap:10, marginTop:12, flexWrap:'wrap', alignItems:'center' }} className="profile-badges">
+                {avgRating > 0 && (
+                  <span style={{ background:'rgba(255,255,255,0.15)', backdropFilter:'blur(4px)', color:'#fff', padding:'4px 12px', borderRadius:100, fontSize:12, fontWeight:700, display:'inline-flex', alignItems:'center', gap:4 }}>
+                    ⭐ {avgRating} ({provider.totalReviews} reviews)
+                  </span>
+                )}
+                {provider.experience > 0 && (
+                  <span style={{ background:'rgba(255,255,255,0.15)', backdropFilter:'blur(4px)', color:'#fff', padding:'4px 12px', borderRadius:100, fontSize:12, fontWeight:700, display:'inline-flex', alignItems:'center', gap:4 }}>
+                    💼 {provider.experience} yrs exp
+                  </span>
+                )}
+                <span style={{
+                  background: provider.isAvailable ? 'rgba(0,200,83,0.2)' : 'rgba(255,23,68,0.2)',
+                  color: provider.isAvailable ? '#B9F6CA' : '#FF8A80',
+                  padding: '4px 12px',
+                  borderRadius: 100,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6
+                }}>
+                  <span style={{ width:6, height:6, borderRadius:'50%', background: provider.isAvailable ? '#00E676' : '#FF1744', display:'inline-block' }} />
+                  {provider.isAvailable ? 'Available now' : 'Not available'}
                 </span>
-              )}
-              {provider.experience > 0 && (
-                <span style={{ background:'rgba(255,255,255,0.2)', color:'#fff', padding:'4px 12px', borderRadius:100, fontSize:13, fontWeight:700 }}>
-                  {provider.experience} yrs exp
-                </span>
-              )}
+              </div>
             </div>
           </div>
-        </div>
-        {/* Availability */}
-        <div style={{ ...s.availBadge, background: provider.isAvailable ? 'rgba(0,200,83,0.2)' : 'rgba(255,23,68,0.2)', color: provider.isAvailable ? '#00E676' : '#FF1744' }}>
-          <div style={{ width:7, height:7, borderRadius:'50%', background: provider.isAvailable ? '#00E676' : '#FF1744', animation: provider.isAvailable ? 'pulse-ring 2s infinite' : 'none' }} />
-          {provider.isAvailable ? 'Available now' : 'Not available'}
         </div>
       </div>
 
-      <div style={s.body}>
+      <div style={s.body} className="profile-body">
         {/* Services + Pricing */}
-        <div style={s.card}>
+        <div style={s.card} className="profile-card">
           <div style={s.cardTitle}>Services & Pricing</div>
-          <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-            {provider.services?.map(sv => (
-              <div key={sv.type} style={{ borderBottom:'1px solid #f5f5f5', paddingBottom: 12 }}>
-                <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom: 8 }}>
+          <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+            {provider.services?.filter(sv => sv.type && sv.subServices && sv.subServices.length > 0).map(sv => (
+              <div key={sv.type} style={{ borderBottom:'1px solid #f5f5f5', paddingBottom: 12 }} className="profile-service-section">
+                <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom: 10 }}>
                   <div style={{ width:40, height:40, borderRadius:12, background:'#fff5f2', display:'flex', alignItems:'center', justifyContent:'center', fontSize:20 }}>
                     {SERVICE_ICONS[sv.type] || '🛠️'}
                   </div>
-                  <span style={{ fontWeight:600, fontSize:15, textTransform:'capitalize' }}>{sv.type === 'other' && sv.customName ? sv.customName : sv.type}</span>
+                  <span style={{ fontWeight:800, fontSize:16, textTransform:'capitalize', fontFamily:'Cabinet Grotesk' }}>
+                    {sv.type === 'other' && sv.customName ? sv.customName : sv.type}
+                  </span>
                 </div>
                 {sv.subServices?.map((sub, i) => {
                   const cartKey = `${sv.type}-${sub.name}`;
                   const qty = cart[cartKey]?.qty || 0;
                   return (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, marginBottom: 10 }}>
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, marginBottom: 12 }} className="profile-subservice-row">
                       <div>
                         <div style={{ fontSize: 14, color: '#0D0D0D', fontWeight: 600 }}>{sub.name}</div>
                         <div style={{ fontSize: 13, color: '#FF4500', fontWeight: 700, marginTop: 2 }}>₹{sub.price}</div>
                       </div>
                       {qty > 0 ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff5f2', border: '1px solid #FF4500', borderRadius: 100, padding: '4px 10px' }}>
-                          <button onClick={() => updateCartQty(sv.type, sub.name, sub.price, -1)} style={{ background: 'none', border: 'none', color: '#FF4500', fontSize: 16, fontWeight: 700, cursor: 'pointer', padding: '0 4.5px' }}>-</button>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff5f2', border: '1px solid #FF4500', borderRadius: 100, padding: '5px 12px' }}>
+                          <button onClick={() => updateCartQty(sv.type, sub.name, sub.price, -1)} style={{ background: 'none', border: 'none', color: '#FF4500', fontSize: 16, fontWeight: 700, cursor: 'pointer', padding: '0 4px', outline: 'none' }}>-</button>
                           <span style={{ fontSize: 14, fontWeight: 700, color: '#FF4500', minWidth: 16, textAlign: 'center' }}>{qty}</span>
-                          <button onClick={() => updateCartQty(sv.type, sub.name, sub.price, 1)} style={{ background: 'none', border: 'none', color: '#FF4500', fontSize: 16, fontWeight: 700, cursor: 'pointer', padding: '0 4.5px' }}>+</button>
+                          <button onClick={() => updateCartQty(sv.type, sub.name, sub.price, 1)} style={{ background: 'none', border: 'none', color: '#FF4500', fontSize: 16, fontWeight: 700, cursor: 'pointer', padding: '0 4px', outline: 'none' }}>+</button>
                         </div>
                       ) : (
-                        <button onClick={() => updateCartQty(sv.type, sub.name, sub.price, 1)} style={{ background: '#fff', border: '1px solid #EDEDED', color: '#0D0D0D', borderRadius: 100, padding: '6px 16px', fontSize: 12, fontWeight: 700, cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.04)' }}>
+                        <button onClick={() => updateCartQty(sv.type, sub.name, sub.price, 1)} style={{ background: '#fff', border: '1px solid #EDEDED', color: '#0D0D0D', borderRadius: 100, padding: '7px 18px', fontSize: 12, fontWeight: 700, cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.04)', transition: 'all 0.2s' }} className="btn-hover">
                           Add +
                         </button>
                       )}

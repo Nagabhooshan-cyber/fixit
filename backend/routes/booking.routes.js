@@ -2,7 +2,7 @@ const express  = require('express');
 const router   = express.Router();
 const { protect, authorize } = require('../middleware/auth.middleware');
 const {
-  createBooking, getMyBookings, getProviderBookings, getBooking, updateStatus, cancelBooking, requestEndOtp, rescheduleBooking, autoMatchProvider
+  createBooking, getMyBookings, getProviderBookings, getBooking, updateStatus, cancelBooking, requestEndOtp, rescheduleBooking, autoMatchProvider, markBookingPaid
 } = require('../controllers/booking.controller');
 
 router.post('/',               protect, authorize('customer'), createBooking);
@@ -12,6 +12,7 @@ router.get('/provider',        protect, authorize('provider'), getProviderBookin
 router.get('/:id',             protect, getBooking);
 router.put('/:id/status',      protect, authorize('provider'), updateStatus);
 router.post('/:id/request-end-otp', protect, authorize('provider'), requestEndOtp);
+router.put('/:id/mark-paid',   protect, authorize('provider'), markBookingPaid);
 router.put('/:id/cancel',      protect, authorize('customer'), cancelBooking);
 router.put('/:id/reschedule',  protect, authorize('customer'), rescheduleBooking);
 
